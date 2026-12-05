@@ -206,7 +206,7 @@
               <!-- Login link -->
               <div ref="hookLogin" class="mt-8 opacity-0">
                 <a
-                  href="https://qos.plus/login"
+                  :href="loginHref"
                   class="text-sm text-gray-400 hover:text-custom-main transition-colors underline underline-offset-4 decoration-gray-200 hover:decoration-custom-main"
                 >
                   Уже есть аккаунт? Войти
@@ -2212,6 +2212,9 @@ import gsap from "gsap";
 import GridPattern from "./ui/GridPattern.vue";
 import LogoCloud from "./ui/LogoCloud.vue";
 import { initPostHog, capture, identify } from "../composables/usePostHog";
+import { firstTouch, loginUrl } from "../firstTouch";
+
+const loginHref = loginUrl();
 
 const router = useRouter();
 
@@ -2378,12 +2381,15 @@ const calculateDaysUntil = (dateStr) => {
 };
 
 const deadlineOptions = computed(() => {
+  // 2026-27 SAT dates from College Board (same for international students).
+  // past dates drop out on their own; add the next school year's dates here.
   const dates = [
-    { label: "SAT — 2 мая 2026", date: "2026-05-02", icon: "\u{1F4C5}" },
-    { label: "SAT — 6 июня 2026", date: "2026-06-06", icon: "\u{1F4C5}" },
-    { label: "SAT — 22 августа 2026", date: "2026-08-22", icon: "\u{1F4C5}" },
+    { label: "SAT — 5 декабря 2026", date: "2026-12-05", icon: "\u{1F4C5}" },
+    { label: "SAT — 6 марта 2027", date: "2027-03-06", icon: "\u{1F4C5}" },
+    { label: "SAT — 1 мая 2027", date: "2027-05-01", icon: "\u{1F4C5}" },
+    { label: "SAT — 5 июня 2027", date: "2027-06-05", icon: "\u{1F4C5}" },
   ];
-  
+
   const specific = dates
     .map((d) => {
       return {
@@ -2394,9 +2400,10 @@ const deadlineOptions = computed(() => {
         date: d.date,
       };
     })
-    .filter((d) => d.days !== null);
+    .filter((d) => d.days !== null)
+    .slice(0, 3);
 
-  // "Не определился" first, then specific dates, then "После августа"
+  // "Не определился" first, then the next dates, then "Позже"
   const options = [
     {
       value: "undecided",
@@ -2407,9 +2414,9 @@ const deadlineOptions = computed(() => {
     },
     ...specific,
     {
-      value: "after-august",
+      value: "later",
       icon: "\u{1F4C5}",
-      label: "После августа",
+      label: "Позже",
       days: null,
       date: null,
     },
@@ -3157,6 +3164,7 @@ async function payFree() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: paymentEmail.value,
+          source: firstTouch(),
           quiz_answers: {
             experience: answers.experience,
             currentScore: answers.currentScore,
