@@ -206,7 +206,7 @@
               <!-- Login link -->
               <div ref="hookLogin" class="mt-8 opacity-0">
                 <a
-                  href="https://qos.plus/login"
+                  :href="loginHref"
                   class="text-sm text-gray-400 hover:text-custom-main transition-colors underline underline-offset-4 decoration-gray-200 hover:decoration-custom-main"
                 >
                   Уже есть аккаунт? Войти
@@ -2212,6 +2212,9 @@ import gsap from "gsap";
 import GridPattern from "./ui/GridPattern.vue";
 import LogoCloud from "./ui/LogoCloud.vue";
 import { initPostHog, capture, identify } from "../composables/usePostHog";
+import { firstTouch, loginUrl } from "../firstTouch";
+
+const loginHref = loginUrl();
 
 const router = useRouter();
 
@@ -3161,6 +3164,7 @@ async function payFree() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: paymentEmail.value,
+          source: firstTouch(),
           quiz_answers: {
             experience: answers.experience,
             currentScore: answers.currentScore,
