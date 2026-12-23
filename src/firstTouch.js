@@ -12,6 +12,8 @@ function clip(value) {
 }
 
 function fromUrl() {
+  // the build renders the pages without a browser
+  if (typeof window === "undefined") return {};
   const params = new URLSearchParams(window.location.search);
   const out = {};
   for (const key of KEYS) {

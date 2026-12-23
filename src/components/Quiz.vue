@@ -211,6 +211,12 @@
                 >
                   Уже есть аккаунт? Войти
                 </a>
+                <nav
+                  class="mt-4 flex justify-center gap-5 text-xs text-gray-400"
+                >
+                  <a href="/landing" class="hover:text-custom-main">О платформе</a>
+                  <a href="/blog" class="hover:text-custom-main">Статьи</a>
+                </nav>
               </div>
             </div>
           </div>
@@ -2263,7 +2269,9 @@ const PROGRESS_MAP = {
 };
 
 // Debug: jump to any step via ?step=result
-const _debugStep = new URLSearchParams(window.location.search).get("step");
+const _debugStep = import.meta.env.SSR
+  ? null
+  : new URLSearchParams(window.location.search).get("step");
 const _isDebug = _debugStep && STEPS.includes(_debugStep);
 
 const currentStep = ref(_isDebug ? _debugStep : "hook");
