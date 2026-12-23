@@ -1,4 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter } from 'vue-router'
+import { applySeo } from '../seo'
 import Landing from '../components/Landing.vue'
 
 async function isLoggedIn() {
@@ -24,21 +25,30 @@ const routes = [
   { path: '/terms', component: () => import('../components/TermsOfUse.vue') },
 ]
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes,
-  scrollBehavior() {
-    return { top: 0 }
-  },
-})
+export function createAppRouter(history) {
+  const router = createRouter({
+    history,
+    routes,
+    scrollBehavior() {
+      return { top: 0 }
+    },
+  })
 
-router.beforeEach(async (to) => {
-  if (to.path !== '/') return true
-  if (await isLoggedIn()) {
-    window.location.href = '/lms/practice/sat'
-    return false
-  }
-  return true
-})
+  if (import.meta.env.SSR) return router
 
-export default router
+  router.beforeEach(async (to) => {
+    if (to.path !== '/') return true
+    if (await isLoggedIn()) {
+      window.location.href = '/lms/practice/sat'
+      return false
+    }
+    return true
+  })
+
+  // the first page already has its own tags in the html
+  router.afterEach((to, from) => {
+    if (from.matched.length) applySeo(to.path)
+  })
+
+  return router
+}
